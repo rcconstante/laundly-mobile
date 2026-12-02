@@ -1,11 +1,16 @@
+import { applyWorkspaceCommand, type WorkspaceCommand } from '../../entities/owner/workspace';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { applyOwnerCommand, initialOwnerState, type OwnerCommand, type OwnerState } from '../../entities/owner/model';
 import { ownerRepository } from '../../entities/owner/repository';
 
 type OwnerContextValue = {
-  state: OwnerState; ready: boolean; error: string; commit: (command: OwnerCommand) => string | undefined;
+  state: OwnerState; ready: boolean; error: string; commit: (command: OwnerCommand | WorkspaceCommand) => string | undefined;
   retry: () => void;
 };
+
+function isWorkspaceCommand(command: OwnerCommand | WorkspaceCommand): command is WorkspaceCommand {
+  return command.type.startsWith('workspace.');
+}
 
 const OwnerContext = createContext<OwnerContextValue | null>(null);
 
@@ -37,12 +42,14 @@ export function OwnerProvider({ children }: { children: ReactNode }) {
       .catch(() => setError('Your latest changes could not be saved on this device.'));
   }
 
-  function commit(command: OwnerCommand) {
+  function commit(command: OwnerCommand | WorkspaceCommand) {
     if (!ready) return 'Branch data is still loading.';
     try {
       const now = new Date();
       const id = now.getTime().toString(36) + '-' + (++sequence.current).toString(36);
-      const next = applyOwnerCommand(latest.current, command, id, now.toISOString());
+      const next = isWorkspaceCommand(command)
+        ? applyWorkspaceCommand(latest.current, command, id, now.toISOString())
+        : applyOwnerCommand(latest.current, command, id, now.toISOString());
       latest.current = next;
       setState(next);
       persist(next);

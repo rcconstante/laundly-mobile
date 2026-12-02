@@ -1,8 +1,9 @@
+import { useMoney, useLocale } from "../../shared/i18n/LocaleProvider";
 import { useState } from 'react';
 import type { Branch, OwnerCommand } from '../../entities/owner/model';
-import { money } from '../../entities/owner/model';
 import { Action, Copy, ErrorText, Field, Heading, ItemRow, Panel } from '../../shared/ui/WorkspaceUI';
-import { useOwner } from './OwnerProvider';
+import { useBranchActions } from '../workspace/useBranchActions';
+import type { WorkspaceRole } from '../../entities/owner/workspace';
 
 const operations = {
   customers: { title: 'Customers', singular: 'customer', label: 'Customer name', detail: 'Manage the people this branch serves.' },
@@ -10,10 +11,12 @@ const operations = {
   machines: { title: 'Machines', singular: 'machine', label: 'Machine name', detail: 'Track machine availability for this branch.' },
 };
 
-export function OperationsScreen({ branch, section }: {
-  branch: Branch; section: keyof typeof operations;
+export function OperationsScreen({ branch, section, role = 'owner' }: {
+  branch: Branch; section: keyof typeof operations; role?: WorkspaceRole;
 }) {
-  const { commit } = useOwner();
+  const { t } = useLocale();
+  const money = useMoney(branch.region?.currency);
+  const { order: commit } = useBranchActions(role, branch.id);
   const [name, setName] = useState('');
   const [extra, setExtra] = useState('');
   const [editingId, setEditingId] = useState<string>();
@@ -21,7 +24,7 @@ export function OperationsScreen({ branch, section }: {
   const config = operations[section];
   const records = section === 'customers' ? branch.customers.map((record) => ({ ...record, detail: record.phone, input: record.phone }))
     : section === 'pricing' ? branch.services.map((record) => ({ ...record, detail: money(record.price), input: (record.price / 100).toFixed(2) }))
-    : branch.machines.map((record) => ({ ...record, detail: record.available ? 'Available' : 'Unavailable', input: '' }));
+    : branch.machines.map((record) => ({ ...record, detail: record.available ? t("Available") : t("Unavailable"), input: '' }));
 
   function reset() {
     setEditingId(undefined);
@@ -40,17 +43,17 @@ export function OperationsScreen({ branch, section }: {
   }
 
   return <>
-    <Heading title={config.title} detail={config.detail} />
-    <Panel title={editingId ? `Edit ${config.singular}` : `Add a ${config.singular}`}>
-      <Field label={config.label} value={name} onChangeText={setName} maxLength={80} />
-      {section === 'customers' && <Field label="Phone (optional)" value={extra} onChangeText={setExtra} inputMode="tel" maxLength={35} />}
-      {section === 'pricing' && <Field label="Price in PHP" placeholder="0.00" value={extra} onChangeText={setExtra} inputMode="decimal" />}
+    <Heading title={t(config.title)} detail={t(config.detail)} />
+    <Panel title={editingId ? t("Edit {singular}", { singular: t(config.singular) }) : t("Add a {singular}", { singular: t(config.singular) })}>
+      <Field label={t(config.label)} value={name} onChangeText={setName} maxLength={80} />
+      {section === 'customers' && <Field label={t("Phone (optional)")} value={extra} onChangeText={setExtra} inputMode="tel" maxLength={35} />}
+      {section === 'pricing' && <Field label={t("Price in {currency}", { currency: branch.region?.currency ?? "PHP" })} placeholder="0.00" value={extra} onChangeText={setExtra} inputMode="decimal" />}
       <ErrorText message={error} />
-      <Action label={editingId ? `Save ${config.singular}` : `Add ${config.singular}`} onPress={save} />
-      {editingId && <Action label="Cancel edit" secondary onPress={reset} />}
+      <Action label={editingId ? t("Save {singular}", { singular: t(config.singular) }) : t("Add {singular}", { singular: t(config.singular) })} onPress={save} />
+      {editingId && <Action label={t("Cancel edit")} secondary onPress={reset} />}
     </Panel>
-    <Panel title={`${config.title} at ${branch.name}`}>
-      {!records.length && <Copy>{`No ${section === 'pricing' ? 'services' : section} yet.`}</Copy>}
+    <Panel title={t("{title} at {name}", { title: t(config.title), name: branch.name })}>
+      {!records.length && <Copy>{t("No {value1} yet.", { value1: section === 'pricing' ? 'services' : section })}</Copy>}
       {records.map((record) => <ItemRow key={record.id} title={record.name} detail={record.detail}
         value={section === 'machines' ? 'Toggle status' : 'Edit'}
         action={() => {

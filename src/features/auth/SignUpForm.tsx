@@ -1,3 +1,4 @@
+import { useLocale } from "../../shared/i18n/LocaleProvider";
 import { useRef, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { HugeiconsIcon } from '@hugeicons/react-native';
@@ -12,6 +13,7 @@ import { isStrongPassword, isValidEmail } from './validation';
 type SignUpField = 'fullName' | 'email' | 'password';
 
 export function SignUpForm({ onContinue, scrollTo }: AuthFormProps) {
+  const { t } = useLocale();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -48,7 +50,7 @@ export function SignUpForm({ onContinue, scrollTo }: AuthFormProps) {
         onLayout={signUpForm.registerLayout('fullName')}
         style={styles.fieldGroup}
       >
-        <Text style={styles.label}>Full name</Text>
+        <Text style={styles.label}>{t("Full name")}</Text>
         <View
           style={[
             styles.inputBox,
@@ -57,13 +59,13 @@ export function SignUpForm({ onContinue, scrollTo }: AuthFormProps) {
         >
           <TextInput
             ref={signUpForm.registerInput('fullName')}
-            accessibilityLabel="Full name" autoComplete="name"
+            accessibilityLabel={t("Full name")} autoComplete="name"
             value={fullName}
             onChangeText={(text) => {
               setFullName(text);
               signUpForm.clearError('fullName');
             }}
-            placeholder="Full name"
+            placeholder={t("Full name")}
             placeholderTextColor={colors.muted}
             autoCapitalize="words"
             returnKeyType="next"
@@ -79,7 +81,7 @@ export function SignUpForm({ onContinue, scrollTo }: AuthFormProps) {
         onLayout={signUpForm.registerLayout('email')}
         style={styles.fieldGroup}
       >
-        <Text style={styles.label}>Email</Text>
+        <Text style={styles.label}>{t("Email")}</Text>
         <View
           style={[
             styles.inputBox,
@@ -88,13 +90,13 @@ export function SignUpForm({ onContinue, scrollTo }: AuthFormProps) {
         >
           <TextInput
             ref={signUpForm.registerInput('email')}
-            accessibilityLabel="Email address" autoComplete="email"
+            accessibilityLabel={t("Email address")} autoComplete="email"
             value={email}
             onChangeText={(text) => {
               setEmail(text);
               signUpForm.clearError('email');
             }}
-            placeholder="Email address"
+            placeholder={t("Email address")}
             placeholderTextColor={colors.muted}
             keyboardType="email-address"
             autoCapitalize="none"
@@ -112,7 +114,7 @@ export function SignUpForm({ onContinue, scrollTo }: AuthFormProps) {
         onLayout={signUpForm.registerLayout('password')}
         style={styles.fieldGroup}
       >
-        <Text style={styles.label}>Password</Text>
+        <Text style={styles.label}>{t("Password")}</Text>
         <View
           style={[
             styles.inputBox,
@@ -121,13 +123,13 @@ export function SignUpForm({ onContinue, scrollTo }: AuthFormProps) {
         >
           <TextInput
             ref={signUpForm.registerInput('password')}
-            accessibilityLabel="Password" autoComplete="new-password"
+            accessibilityLabel={t("Password")} autoComplete="new-password"
             value={password}
             onChangeText={(text) => {
               setPassword(text);
               signUpForm.clearError('password');
             }}
-            placeholder="Password (8+ letters & numbers)"
+            placeholder={t("Password (8+ letters & numbers)")}
             placeholderTextColor={colors.muted}
             secureTextEntry={!showPassword}
             autoCapitalize="none"
@@ -137,7 +139,7 @@ export function SignUpForm({ onContinue, scrollTo }: AuthFormProps) {
           />
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
+            accessibilityLabel={showPassword ? t("Hide password") : t("Show password")}
             onPress={() => setShowPassword((prev) => !prev)}
             style={styles.eye}
           >
@@ -154,7 +156,7 @@ export function SignUpForm({ onContinue, scrollTo }: AuthFormProps) {
 
       <Pressable accessibilityRole="button" onPress={handleSignUp}
         style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}>
-        <Text style={styles.primaryLabel}>Sign up</Text>
+        <Text style={styles.primaryLabel}>{t("Sign up")}</Text>
       </Pressable>
     </View>
   );

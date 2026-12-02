@@ -8,13 +8,15 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { colors } from '../../theme';
+import { useLocale } from '../../shared/i18n/LocaleProvider';
 
 /** Inline validation error displayed directly beneath an invalid form field. */
 export function FieldError({ message }: { message?: string | null }) {
+  const { t } = useLocale();
   if (!message) return null;
   return (
     <Text accessibilityRole="alert" style={[styles.text, { color: colors.danger }]}>
-      {message}
+      {t(message)}
     </Text>
   );
 }

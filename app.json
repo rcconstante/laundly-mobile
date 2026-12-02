@@ -2,7 +2,10 @@
   "expo": {
     "name": "LabaPilot",
     "slug": "laundly",
-    "scheme": ["labapilot", "laundly"],
+    "scheme": [
+      "labapilot",
+      "laundly"
+    ],
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
@@ -17,7 +20,8 @@
     "plugins": [
       "expo-router",
       "expo-image",
-      "expo-font"
+      "expo-font",
+      "expo-localization"
     ]
   }
 }

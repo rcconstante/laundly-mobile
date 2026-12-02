@@ -2,6 +2,7 @@ import { HugeiconsIcon } from '@hugeicons/react-native';
 import type { ComponentProps, ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { colors } from '../../theme';
+import { useLocale } from '../i18n/LocaleProvider';
 
 export type WorkspaceIcon = ComponentProps<typeof HugeiconsIcon>['icon'];
 
@@ -24,7 +25,8 @@ export function Copy({ children }: { children: ReactNode }) {
 }
 
 export function ErrorText({ message }: { message: string }) {
-  return message ? <Text accessibilityRole="alert" style={styles.error}>{message}</Text> : null;
+  const { t } = useLocale();
+  return message ? <Text accessibilityRole="alert" style={styles.error}>{t(message)}</Text> : null;
 }
 
 export function Action({ label, onPress, secondary, disabled }: {
@@ -43,8 +45,8 @@ export function Field({ label, ...props }: ComponentProps<typeof TextInput> & { 
   </View>;
 }
 
-export function ItemRow({ title, detail, value, icon, action }: {
-  title: string; detail?: string; value?: string; icon?: WorkspaceIcon; action?: () => void;
+export function ItemRow({ title, detail, value, icon, action, expanded }: {
+  title: string; detail?: string; value?: string; icon?: WorkspaceIcon; action?: () => void; expanded?: boolean;
 }) {
   const content = <>
     {icon && <View style={styles.icon}><HugeiconsIcon icon={icon} size={20} color={colors.blue} /></View>}
@@ -54,7 +56,7 @@ export function ItemRow({ title, detail, value, icon, action }: {
     </View>
     {value ? <Text style={styles.value}>{value}</Text> : null}
   </>;
-  if (action) return <Pressable accessibilityRole="button" onPress={action} style={styles.row}>{content}</Pressable>;
+  if (action) return <Pressable accessibilityRole="button" aria-expanded={expanded} onPress={action} style={styles.row}>{content}</Pressable>;
   return <View style={styles.row}>{content}</View>;
 }
 

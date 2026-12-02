@@ -1,3 +1,4 @@
+import { useLocale } from "../../shared/i18n/LocaleProvider";
 import { router, useLocalSearchParams } from 'expo-router';
 import { type ComponentRef, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -11,6 +12,7 @@ import { isStrongPassword, isValidEmail } from './validation';
 const demoCode = '123456';
 
 export function ResetPasswordScreen() {
+  const { t } = useLocale();
   const { role } = useLocalSearchParams<{ role?: string }>();
   const [step, setStep] = useState<'email' | 'code' | 'password' | 'done'>('email');
   const [email, setEmail] = useState('');
@@ -55,16 +57,16 @@ export function ResetPasswordScreen() {
       <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
           {step !== 'done' && <Pressable accessibilityRole="button" onPress={backToLogin} style={styles.back}>
-            <Text style={styles.link}>Back to log in</Text>
+            <Text style={styles.link}>{t("Back to log in")}</Text>
           </Pressable>}
           <View style={styles.hero}>
             <BrandLogo markSize={58} />
-            <Text accessibilityRole="header" style={styles.title}>{title}</Text>
-            <Text style={styles.copy}>{description}</Text>
+            <Text accessibilityRole="header" style={styles.title}>{t(title)}</Text>
+            <Text style={styles.copy}>{t(description)}</Text>
           </View>
           {step === 'email' && <View style={form.fieldGroup}>
-            <Text style={form.label}>Email address</Text>
-            <View style={form.inputBox}><TextInput accessibilityLabel="Email address" value={email}
+            <Text style={form.label}>{t("Email address")}</Text>
+            <View style={form.inputBox}><TextInput accessibilityLabel={t("Email address")} value={email}
               onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email"
               style={form.input} onSubmitEditing={next} /></View>
           </View>}
@@ -76,24 +78,24 @@ export function ResetPasswordScreen() {
                 </View>
               ))}
             </View>
-            <TextInput ref={input} accessibilityLabel="Six-digit verification code" value={code}
+            <TextInput ref={input} accessibilityLabel={t("Six-digit verification code")} value={code}
               onChangeText={(value) => { setCode(value.replace(/\D/g, '').slice(0, 6)); setError(''); }}
               keyboardType="number-pad" autoComplete="one-time-code" textContentType="oneTimeCode"
               caretHidden selectionColor="transparent" style={styles.codeInput} onSubmitEditing={next} />
           </View>}
           {step === 'password' && <View style={form.fieldGroup}>
-            <Text style={form.label}>New password</Text>
-            <View style={form.inputBox}><TextInput accessibilityLabel="New password" value={password}
+            <Text style={form.label}>{t("New password")}</Text>
+            <View style={form.inputBox}><TextInput accessibilityLabel={t("New password")} value={password}
               onChangeText={setPassword} autoComplete="new-password" secureTextEntry style={form.input}
               onSubmitEditing={next} /></View>
           </View>}
-          {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
+          {error ? <Text accessibilityRole="alert" style={styles.error}>{t(error)}</Text> : null}
           <Pressable accessibilityRole="button" onPress={next} style={form.primaryButton}>
-            <Text style={form.primaryLabel}>{action}</Text>
+            <Text style={form.primaryLabel}>{t(action)}</Text>
           </Pressable>
           {step === 'code' && <Pressable accessibilityRole="button" style={styles.back}
             onPress={() => { setCode(''); setError(''); input.current?.focus(); }}>
-            <Text style={styles.link}>Clear code</Text>
+            <Text style={styles.link}>{t("Clear code")}</Text>
           </Pressable>}
         </ScrollView>
       </KeyboardAvoidingView>
